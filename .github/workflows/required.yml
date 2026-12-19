@@ -19,6 +19,11 @@ jobs:
       contents: read
       checks: write
 
+  build:
+    uses: ./.github/workflows/build.yml
+    permissions:
+      contents: read
+
   long-comments:
     uses: femiwiki/.github/.github/workflows/long-comments.yml@3bce13841c35d225519a3f1acb5ee7cabd78cf0c
     permissions:
@@ -37,7 +42,7 @@ jobs:
   # The one check branch protection requires. What has to pass is the
   # workflows called above, so adding a check does not touch femiwiki/infra.
   required:
-    needs: [lint, long-comments, shared-lint, required-gate]
+    needs: [lint, build, long-comments, shared-lint, required-gate]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
