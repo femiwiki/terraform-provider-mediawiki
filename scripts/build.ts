@@ -1,8 +1,4 @@
-// Compiles the provider into a single executable for the host platform.
-//
-// The SDK's NOTICE requires that provider users see its runtime warning and
-// that NOTICE ships with the provider, so this script fails if the warning is
-// missing from the binary and copies NOTICE next to it.
+// Compiles the provider for the host platform, keeping the SDK's NOTICE terms.
 import { copyFile, mkdir } from "node:fs/promises";
 
 import { $ } from "bun";
@@ -16,9 +12,9 @@ await $`bun build src/index.ts --compile --outfile ${outFile}`;
 
 const binary = await Bun.file(outFile).text();
 if (!binary.includes(sdkWarning)) {
-  throw new Error(
-    `The SDK runtime warning ("${sdkWarning}") is missing from ${outFile}. The SDK's NOTICE requires keeping it.`,
-  );
+	throw new Error(
+		`The SDK runtime warning ("${sdkWarning}") is missing from ${outFile}. The SDK's NOTICE requires keeping it.`,
+	);
 }
 
 await copyFile("NOTICE", `${outDir}/NOTICE`);

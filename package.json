@@ -1,17 +1,17 @@
 {
-  "name": "terraform-provider-mediawiki",
-  "private": true,
-  "type": "module",
-  "scripts": {
-    "typecheck": "tsc --noEmit",
-    "build": "bun run scripts/build.ts"
-  },
-  "dependencies": {
-    "@entropitor/terraform-provider-sdk": "github:chaotic-ground/terraform-provider-sdk-ts#v0.1.0",
-    "effect": "^3.17.7"
-  },
-  "devDependencies": {
-    "@types/bun": "^1.5.0",
-    "typescript": "^5.9.2"
-  }
+	"name": "terraform-provider-mediawiki",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"typecheck": "tsc --noEmit",
+		"build": "bun run scripts/build.ts"
+	},
+	"dependencies": {
+		"@entropitor/terraform-provider-sdk": "github:chaotic-ground/terraform-provider-sdk-ts#v0.1.0",
+		"effect": "^3.17.7"
+	},
+	"devDependencies": {
+		"@types/bun": "^1.5.0",
+		"typescript": "^5.9.2"
+	}
 }
