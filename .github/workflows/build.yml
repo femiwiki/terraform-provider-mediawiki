@@ -24,5 +24,4 @@ jobs:
           bun-version: 1.4.4
       - run: npm ci
       - run: npm run typecheck
-      # Also fails if the SDK runtime warning is missing from the binary.
       - run: npm run build
