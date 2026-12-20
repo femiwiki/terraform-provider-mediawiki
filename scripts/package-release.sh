@@ -1,6 +1,5 @@
 #!/bin/sh
-# Writes the release assets the Terraform and OpenTofu registries expect to release/.
-# Signs SHA256SUMS with GPG_FINGERPRINT, and GPG_PASSPHRASE if set.
+# Writes registry release assets to release/, signed if GPG_FINGERPRINT is set.
 set -eu
 
 version=${1:?Usage: scripts/package-release.sh <version without v>}
