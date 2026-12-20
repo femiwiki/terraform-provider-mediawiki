@@ -66,8 +66,7 @@ resource "mediawiki_user" "bot" {
 | `name` | required | User name. Changing it replaces the resource. |
 | `password` | optional, sensitive | Needed to create the account. |
 | `email`, `real_name` | optional | |
-| `reason` | optional | Reason for the account creation log, and for the block log. |
-| `block_on_destroy` | optional | Block the account indefinitely on destroy. |
+| `reason` | optional | Reason for the account creation log. |
 | `user_id`, `registration` | computed | |
 
 `password`, `email` and `real_name` are only sent when the account is
@@ -75,12 +74,10 @@ created. MediaWiki has no API for changing them on another user's account, so
 later changes are saved in the state only, with a warning.
 
 MediaWiki can't delete accounts. Destroying the resource only removes it from
-the state, unless `block_on_destroy` is true, in which case the account is
-also blocked indefinitely. Creating an account that already exists fails;
+the state. Creating an account that already exists fails;
 import it instead: `terraform import mediawiki_user.bot "Example bot"`.
 
-Creating accounts needs the bot password's "Create accounts" grant, and
-blocking needs "Block and unblock users".
+Creating accounts needs the bot password's "Create accounts" grant.
 
 ### `mediawiki_user_groups`
 

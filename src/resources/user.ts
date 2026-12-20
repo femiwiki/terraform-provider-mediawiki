@@ -9,7 +9,7 @@ import type {
 	UpdateContext,
 } from "terrably";
 import { Attribute, Schema, types } from "terrably";
-import { blockUser, createAccount, getUser } from "../client/users.js";
+import { createAccount, getUser } from "../client/users.js";
 import { errorMessage } from "../errors.js";
 import type { MediawikiProvider } from "../provider.js";
 
@@ -58,14 +58,7 @@ export class MediawikiUser implements Resource {
 			}),
 			new Attribute("reason", types.string(), {
 				optional: true,
-				description:
-					"Reason recorded in the account creation log, and in the block log if `block_on_destroy` is set.",
-				descriptionKind: "markdown",
-			}),
-			new Attribute("block_on_destroy", types.bool(), {
-				optional: true,
-				description:
-					"MediaWiki can't delete accounts, so destroying this resource only forgets the account. If true, it also blocks the account indefinitely.",
+				description: "Reason recorded in the account creation log.",
 			}),
 			new Attribute("user_id", types.number(), { computed: true }),
 			new Attribute("registration", types.string(), {
@@ -161,27 +154,11 @@ export class MediawikiUser implements Resource {
 		}
 	}
 
-	async delete(ctx: DeleteContext, current: State): Promise<void> {
-		const name = String(current.name);
-		if (current.block_on_destroy !== true) {
-			ctx.diagnostics.addWarning(
-				"The account is not deleted",
-				`MediaWiki can't delete accounts, so ${name} was only removed from the state.`,
-			);
-			return;
-		}
-		try {
-			const session = this.#provider.session;
-			const user = await getUser(session, name);
-			if (user && !user.blocked) {
-				await blockUser(session, name, optionalString(current.reason));
-			}
-		} catch (error) {
-			ctx.diagnostics.addError(
-				"Could not block the account",
-				errorMessage(error),
-			);
-		}
+	delete(ctx: DeleteContext, current: State): void {
+		ctx.diagnostics.addWarning(
+			"The account is not deleted",
+			`MediaWiki can't delete accounts, so ${String(current.name)} was only removed from the state.`,
+		);
 	}
 
 	async import(ctx: ImportContext, id: string): Promise<State | null> {
@@ -191,7 +168,6 @@ export class MediawikiUser implements Resource {
 			email: null,
 			real_name: null,
 			reason: null,
-			block_on_destroy: null,
 		});
 		if (state === null) {
 			ctx.diagnostics.addError("Account not found", `${id} does not exist.`);

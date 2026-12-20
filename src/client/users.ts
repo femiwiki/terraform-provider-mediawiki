@@ -7,7 +7,6 @@ export interface User {
 	registration: string | null;
 	/** Explicit group memberships, without implicit groups like "user". */
 	groups: string[];
-	blocked: boolean;
 }
 
 export interface CreateAccountOptions {
@@ -27,7 +26,7 @@ export async function getUser(
 		action: "query",
 		list: "users",
 		ususers: name,
-		usprop: ["blockinfo", "groupmemberships", "registration"],
+		usprop: ["groupmemberships", "registration"],
 	});
 	const user = response.query?.users?.[0];
 	if (!user || user.missing || user.invalid) {
@@ -40,7 +39,6 @@ export async function getUser(
 		groups: (user.groupmemberships ?? [])
 			.map((m: { group: string }) => m.group)
 			.sort(),
-		blocked: user.blockid !== undefined,
 	};
 }
 
@@ -92,17 +90,5 @@ export async function changeGroups(
 			reason,
 		},
 		{ method: "POST", tokenType: "userrights" },
-	);
-}
-
-/** Blocks a user from editing indefinitely. */
-export async function blockUser(
-	session: Session,
-	name: string,
-	reason?: string,
-): Promise<void> {
-	await session.request(
-		{ action: "block", user: name, expiry: "infinite", reason },
-		{ method: "POST", tokenType: "csrf" },
 	);
 }
