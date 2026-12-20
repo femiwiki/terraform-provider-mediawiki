@@ -4,3 +4,4 @@ bin/*
 !bin/.gitkeep
 # Left behind if terrably build is interrupted
 _terrably_bun_entry_*.ts
+release/
