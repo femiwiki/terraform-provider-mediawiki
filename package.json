@@ -1,14 +1,16 @@
 {
 	"name": "terraform-provider-mediawiki",
 	"private": true,
-	"type": "commonjs",
+	"type": "module",
 	"scripts": {
 		"typecheck": "tsc --noEmit",
 		"build": "bun node_modules/terrably/dist/src/cli/index.js build",
 		"check": "bun node_modules/terrably/dist/src/cli/index.js check"
 	},
 	"dependencies": {
-		"terrably": "0.0.16"
+		"m3api": "1.1.0",
+		"terrably": "0.0.16",
+		"tough-cookie": "5.1.2"
 	},
 	"devDependencies": {
 		"@types/node": "25.6.0",

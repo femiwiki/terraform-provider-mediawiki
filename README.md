@@ -2,13 +2,59 @@
 
 A Terraform and OpenTofu provider for [MediaWiki], written in TypeScript.
 
-It is in early development and has no resources yet.
+It is in early development.
+
+## Usage
+
+```hcl
+terraform {
+  required_providers {
+    mediawiki = {
+      source = "femiwiki/mediawiki"
+    }
+  }
+}
+
+provider "mediawiki" {
+  api_url = "https://example.org/w/api.php"
+  # Or set MEDIAWIKI_USERNAME and MEDIAWIKI_PASSWORD.
+  username = "Admin@terraform"
+  password = var.bot_password
+}
+
+resource "mediawiki_page" "rules" {
+  title   = "Project:Rules"
+  text    = file("rules.wiki")
+  summary = "Updated by Terraform"
+}
+```
+
+The provider logs in with a [bot password] (`username` and `password`), or
+sends an OAuth 2.0 `access_token`. Each setting falls back to an environment
+variable: `MEDIAWIKI_API_URL`, `MEDIAWIKI_USERNAME`, `MEDIAWIKI_PASSWORD` and
+`MEDIAWIKI_ACCESS_TOKEN`.
+
+### `mediawiki_page`
+
+| Attribute | | |
+| --- | --- | --- |
+| `title` | required | Title including the namespace. Changing it replaces the page. |
+| `text` | required | Content. Trailing whitespace, and formatting of JSON pages, are not treated as changes. |
+| `content_model` | optional | Like `wikitext` or `json`. Defaults to the wiki's choice for the title. |
+| `summary` | optional | Edit summary for changes, and the reason for deletion. |
+| `page_id`, `revision_id` | computed | |
+
+Destroying the resource deletes the page. Import a page by its title:
+`terraform import mediawiki_page.rules "Project:Rules"`.
+
+Editing site CSS, JS or JSON pages needs the bot password's "Edit sitewide
+and user CSS/JS/JSON" grant.
 
 ## Scope
 
 This provider covers MediaWiki core and the extensions bundled with MediaWiki.
 Other extensions belong in providers of their own. The API client and login
-code will be kept apart from the provider code so that it can later become a
+code is kept apart from the provider code so that it can later become a
 library for such providers.
 
 ## Development
@@ -22,9 +68,13 @@ npm run typecheck
 npm run build  # writes bin/terraform-provider-mediawiki
 ```
 
-`npm run check` runs terrably's protocol checks against the provider. It needs
-at least one resource, so it fails until the first one is added.
+`npm run check` runs terrably's protocol checks against the provider.
+
+The MediaWiki API client is [m3api]. Code that talks to the wiki lives in
+`src/client/` and does not depend on terrably.
 
 [MediaWiki]: https://www.mediawiki.org/
 [terrably]: https://github.com/paambaati/terrably
 [Bun]: https://bun.com/
+[bot password]: https://www.mediawiki.org/wiki/Manual:Bot_passwords
+[m3api]: https://github.com/lucaswerkmeister/m3api
