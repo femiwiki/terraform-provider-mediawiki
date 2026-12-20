@@ -50,6 +50,38 @@ Destroying the resource deletes the page. Import a page by its title:
 Editing site CSS, JS or JSON pages needs the bot password's "Edit sitewide
 and user CSS/JS/JSON" grant.
 
+### `mediawiki_change_tag`
+
+```hcl
+resource "mediawiki_change_tag" "bot" {
+  name = "terraform"
+}
+
+resource "mediawiki_page" "bot_tag_name" {
+  title = "MediaWiki:Tag-terraform"
+  text  = "Terraform"
+}
+```
+
+| Attribute | | |
+| --- | --- | --- |
+| `name` | required | Tag name. Changing it replaces the tag. |
+| `reason` | optional | Logged with changes. |
+| `delete_on_destroy` | optional | Delete the tag on destroy, removing it from every edit. By default it is deactivated, and edits keep it. |
+
+A tag's display name and description are the pages `MediaWiki:Tag-<name>` and
+`MediaWiki:Tag-<name>-description`, which `mediawiki_page` can manage. Import
+by name. MediaWiki forgets a deactivated tag that no edit has, and lists one
+that edits have as undefined, so neither counts as existing here.
+
+No bot password grant includes the `managechangetags` right, so the wiki must
+add one, for example:
+
+```php
+$wgGrantPermissions['managechangetags']['managechangetags'] = true;
+$wgGrantPermissions['managechangetags']['deletechangetags'] = true;
+```
+
 ## Scope
 
 This provider covers MediaWiki core and the extensions bundled with MediaWiki.
