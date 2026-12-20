@@ -12,6 +12,7 @@ import type { Session } from "./client/session.js";
 import { createSession } from "./client/session.js";
 import { errorMessage } from "./errors.js";
 import { MediawikiPage } from "./resources/page.js";
+import { MediawikiPageProtection } from "./resources/page-protection.js";
 
 function setting(config: State, name: string, env: string): string | undefined {
 	const value = config[name];
@@ -101,7 +102,7 @@ export class MediawikiProvider implements Provider {
 	}
 
 	getResources(): ResourceClass[] {
-		return [MediawikiPage];
+		return [MediawikiPage, MediawikiPageProtection];
 	}
 
 	getDataSources(): DataSourceClass[] {

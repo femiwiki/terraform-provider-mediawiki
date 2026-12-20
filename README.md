@@ -50,6 +50,28 @@ Destroying the resource deletes the page. Import a page by its title:
 Editing site CSS, JS or JSON pages needs the bot password's "Edit sitewide
 and user CSS/JS/JSON" grant.
 
+### `mediawiki_page_protection`
+
+```hcl
+resource "mediawiki_page_protection" "rules" {
+  title       = mediawiki_page.rules.title
+  protections = { edit = "sysop", move = "sysop" }
+}
+```
+
+| Attribute | | |
+| --- | --- | --- |
+| `title` | required | Title including the namespace. A page that doesn't exist can only be protected from `create`. |
+| `protections` | required | Level for each action. Actions left out are unprotected. |
+| `expiry` | optional | Like `1 month` or a timestamp. Defaults to `infinite`. |
+| `cascade` | optional | Protect pages transcluded in this page too. Needs `sysop` edit protection. |
+| `reason` | optional | Logged with changes. |
+| `expiries` | computed | When each protection expires. |
+
+`expiry` is applied only when the protection changes. Once a protection
+expires, the next apply protects the page again with a new expiry. Destroying
+the resource unprotects the page. Import by title.
+
 ## Scope
 
 This provider covers MediaWiki core and the extensions bundled with MediaWiki.
