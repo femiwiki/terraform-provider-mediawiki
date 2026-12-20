@@ -24,7 +24,7 @@ provider "mediawiki" {
 
 resource "mediawiki_page" "rules" {
   title   = "Project:Rules"
-  text    = file("rules.wiki")
+  text    = file("rules.wikitext")
   summary = "Updated by Terraform"
 }
 ```
