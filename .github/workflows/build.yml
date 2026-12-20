@@ -26,3 +26,9 @@ jobs:
       - run: npm run typecheck
       - run: npm run build
       - run: npm run check
+      - name: Check the Android bundle with this runner's Node
+        run: |
+          node scripts/bundle-android.mjs dist/android terraform-provider-mediawiki
+          sed -i '1s|.*|#!/bin/sh|' dist/android/terraform-provider-mediawiki
+          bun node_modules/terrably/dist/src/cli/index.js check \
+            --binary dist/android/terraform-provider-mediawiki
