@@ -1,4 +1,3 @@
-import { Attribute, Schema, types } from "terrably";
 import type {
 	DataSource,
 	DataSourceClass,
@@ -8,6 +7,7 @@ import type {
 	ResourceClass,
 	State,
 } from "terrably";
+import { Attribute, Schema, types } from "terrably";
 
 export class MediawikiProvider implements Provider {
 	apiUrl = "";
