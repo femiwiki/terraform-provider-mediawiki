@@ -81,6 +81,12 @@ locals {
   the JSON response, in format version 2, without continuation. The request is
   sent with GET, which MediaWiki refuses for write actions.
 
+### Android
+
+Releases include an `android_arm64` build for OpenTofu on [Termux]. Bun can't
+compile for Android, so this build is a launcher script that runs a JavaScript
+bundle with Termux's Node.js. Install it first with `pkg install nodejs`.
+
 ## Scope
 
 This provider covers MediaWiki core and the extensions bundled with MediaWiki.
@@ -104,8 +110,18 @@ npm run build  # writes bin/terraform-provider-mediawiki
 The MediaWiki API client is [m3api]. Code that talks to the wiki lives in
 `src/client/` and does not depend on terrably.
 
+## Releasing
+
+Pushing a `v*` tag runs the Release workflow. It builds every platform with
+`scripts/package-release.sh`, signs `SHA256SUMS`, and creates a GitHub release
+with the assets the Terraform and OpenTofu registries expect.
+
+The workflow needs a `GPG_PRIVATE_KEY` secret, an RSA key in ASCII armor, and
+`GPG_PASSPHRASE` if the key has one. Register the public key with each registry.
+
 [MediaWiki]: https://www.mediawiki.org/
 [terrably]: https://github.com/paambaati/terrably
 [Bun]: https://bun.com/
 [bot password]: https://www.mediawiki.org/wiki/Manual:Bot_passwords
 [m3api]: https://github.com/lucaswerkmeister/m3api
+[Termux]: https://termux.dev/
