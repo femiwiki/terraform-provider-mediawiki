@@ -153,7 +153,10 @@ export class MediawikiUser implements Resource {
 				registration: user.registration,
 			};
 		} catch (error) {
-			ctx.diagnostics.addError("Could not read the account", errorMessage(error));
+			ctx.diagnostics.addError(
+				"Could not read the account",
+				errorMessage(error),
+			);
 			return current;
 		}
 	}
@@ -174,7 +177,10 @@ export class MediawikiUser implements Resource {
 				await blockUser(session, name, optionalString(current.reason));
 			}
 		} catch (error) {
-			ctx.diagnostics.addError("Could not block the account", errorMessage(error));
+			ctx.diagnostics.addError(
+				"Could not block the account",
+				errorMessage(error),
+			);
 		}
 	}
 
