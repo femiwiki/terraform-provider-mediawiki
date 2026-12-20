@@ -71,7 +71,8 @@ resource "mediawiki_user" "bot" {
 
 `password`, `email` and `real_name` are only sent when the account is
 created. MediaWiki has no API for changing them on another user's account, so
-later changes are saved in the state only, with a warning.
+changing them later fails at plan time. Values filled in after an import are
+accepted.
 
 MediaWiki can't delete accounts. Destroying the resource only removes it from
 the state. Creating an account that already exists fails;

@@ -2,6 +2,7 @@ import type {
 	CreateContext,
 	DeleteContext,
 	ImportContext,
+	PlanContext,
 	Provider,
 	ReadContext,
 	Resource,
@@ -115,17 +116,24 @@ export class MediawikiUser implements Resource {
 		}
 	}
 
-	update(ctx: UpdateContext, current: State, planned: State): State {
+	plan(ctx: PlanContext, current: State | null, planned: State): State {
+		if (!current) {
+			return planned;
+		}
 		for (const name of CREATION_ONLY) {
-			// A null value comes from an import, where nothing is lost
+			// A null value comes from an import, so it may be filled in
 			if (current[name] !== null && planned[name] !== current[name]) {
-				ctx.diagnostics.addWarning(
-					`${name} is not changed on the wiki`,
-					`${name} is only used when the account is created. The new value is saved in the state only.`,
+				ctx.diagnostics.addError(
+					`${name} can't be changed`,
+					`${name} is only used when the account is created, and MediaWiki can't change it on another user's account. Restore the previous value, or remove the resource from the state and import it again.`,
 					[name],
 				);
 			}
 		}
+		return planned;
+	}
+
+	update(_ctx: UpdateContext, current: State, planned: State): State {
 		return {
 			...planned,
 			user_id: current.user_id,
