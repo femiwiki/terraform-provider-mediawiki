@@ -11,6 +11,7 @@ import { Attribute, Schema, types } from "terrably";
 import type { Session } from "./client/session.js";
 import { createSession } from "./client/session.js";
 import { errorMessage } from "./errors.js";
+import { MediawikiFile } from "./resources/file.js";
 import { MediawikiPage } from "./resources/page.js";
 
 function setting(config: State, name: string, env: string): string | undefined {
@@ -101,7 +102,7 @@ export class MediawikiProvider implements Provider {
 	}
 
 	getResources(): ResourceClass[] {
-		return [MediawikiPage];
+		return [MediawikiFile, MediawikiPage];
 	}
 
 	getDataSources(): DataSourceClass[] {

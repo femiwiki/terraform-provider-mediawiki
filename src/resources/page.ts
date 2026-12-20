@@ -13,6 +13,7 @@ import { Attribute, Schema, types, Unknown } from "terrably";
 import { deletePage, editPage, getPage } from "../client/pages.js";
 import { errorMessage } from "../errors.js";
 import type { MediawikiProvider } from "../provider.js";
+import { optionalString, withoutUnknowns } from "../values.js";
 
 function canonicalJson(text: string): string | undefined {
 	try {
@@ -36,10 +37,6 @@ function sameText(a: unknown, b: unknown, contentModel: unknown): boolean {
 		return json !== undefined && json === canonicalJson(b);
 	}
 	return false;
-}
-
-function optionalString(value: unknown): string | undefined {
-	return typeof value === "string" ? value : undefined;
 }
 
 export class MediawikiPage implements Resource {
@@ -103,12 +100,7 @@ export class MediawikiPage implements Resource {
 	async create(ctx: CreateContext, planned: State): Promise<State> {
 		const saved = await this.#save(ctx, planned, "create");
 		// Values must be known even after a failure
-		return (
-			saved ??
-			Object.fromEntries(
-				Object.entries(planned).map(([k, v]) => [k, v === Unknown ? null : v]),
-			)
-		);
+		return saved ?? withoutUnknowns(planned);
 	}
 
 	async update(
