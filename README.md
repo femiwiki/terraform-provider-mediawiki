@@ -132,6 +132,27 @@ resource "mediawiki_page_protection" "rules" {
 expires, the next apply protects the page again with a new expiry. Destroying
 the resource unprotects the page. Import by title.
 
+### `mediawiki_file`
+
+```hcl
+resource "mediawiki_file" "logo" {
+  filename = "Logo.png"
+  source   = "logo.png"
+}
+```
+
+| Attribute | | |
+| --- | --- | --- |
+| `filename` | required | Name on the wiki, without the namespace. Changing it replaces the file. |
+| `source` | required | Path of the local file. A new version is uploaded when its content differs from the latest version on the wiki. |
+| `comment` | optional | Upload summary. |
+| `text` | optional | Description page text, used only for the first upload. Manage the page later with `mediawiki_page`. |
+| `sha1`, `size`, `mime_type`, `url`, `page_id` | computed | Of the latest version. |
+
+Destroying the resource deletes the file with all its versions. Import by
+title, like `File:Logo.png`. The wiki needs `$wgEnableUploads`, and the bot
+password needs the "Upload new files" and "Delete pages" grants.
+
 ### Data sources
 
 ```hcl
