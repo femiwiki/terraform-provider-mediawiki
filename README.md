@@ -50,6 +50,66 @@ Destroying the resource deletes the page. Import a page by its title:
 Editing site CSS, JS or JSON pages needs the bot password's "Edit sitewide
 and user CSS/JS/JSON" grant.
 
+### `mediawiki_user`
+
+Creates an account, for example for a bot.
+
+```hcl
+resource "mediawiki_user" "bot" {
+  name     = "Example bot"
+  password = var.bot_account_password
+}
+```
+
+| Attribute | | |
+| --- | --- | --- |
+| `name` | required | User name. Changing it replaces the resource. |
+| `password` | optional, sensitive | Needed to create the account. |
+| `email`, `real_name` | optional | |
+| `reason` | optional | Reason for the account creation log. |
+| `user_id`, `registration` | computed | |
+
+`password`, `email` and `real_name` are only sent when the account is
+created. MediaWiki has no API for changing them on another user's account, so
+changing them later fails at plan time. Values filled in after an import are
+accepted.
+
+MediaWiki can't delete accounts. Destroying the resource only removes it from
+the state. Creating an account that already exists fails;
+import it instead: `terraform import mediawiki_user.bot "Example bot"`.
+
+Creating accounts needs the bot password's "Create accounts" grant.
+
+### `mediawiki_user_groups`
+
+Sets the groups a user explicitly belongs to.
+
+```hcl
+resource "mediawiki_user_groups" "bot" {
+  user   = mediawiki_user.bot.name
+  groups = ["bot"]
+}
+```
+
+| Attribute | | |
+| --- | --- | --- |
+| `user` | required | User name. Changing it replaces the resource. |
+| `groups` | required | Set of groups, like `bot` or `sysop`. |
+| `reason` | optional | Reason for the user rights log. |
+
+The resource owns all of the user's explicit groups: groups that are not
+listed are removed. Implicit groups like `user` and `autoconfirmed` are never
+listed. Destroying the resource removes the listed groups. Import by user
+name: `terraform import mediawiki_user_groups.bot "Example bot"`.
+
+MediaWiki core has no bot password grant for changing user groups. Either log
+in with the account's main password (a `username` without `@`), or give the
+wiki a grant for it:
+
+```php
+$wgGrantPermissions['userrights']['userrights'] = true;
+```
+
 ### `mediawiki_change_tag`
 
 ```hcl
