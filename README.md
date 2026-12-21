@@ -153,6 +153,38 @@ Destroying the resource deletes the file with all its versions. Import by
 title, like `File:Logo.png`. The wiki needs `$wgEnableUploads`, and the bot
 password needs the "Upload new files" and "Delete pages" grants.
 
+### `mediawiki_change_tag`
+
+```hcl
+resource "mediawiki_change_tag" "bot" {
+  name = "terraform"
+}
+
+resource "mediawiki_page" "bot_tag_name" {
+  title = "MediaWiki:Tag-terraform"
+  text  = "Terraform"
+}
+```
+
+| Attribute | | |
+| --- | --- | --- |
+| `name` | required | Tag name. Changing it replaces the tag. |
+| `reason` | optional | Logged with changes. |
+| `delete_on_destroy` | optional | Delete the tag on destroy, removing it from every edit. By default it is deactivated, and edits keep it. |
+
+A tag's display name and description are the pages `MediaWiki:Tag-<name>` and
+`MediaWiki:Tag-<name>-description`, which `mediawiki_page` can manage. Import
+by name. MediaWiki forgets a deactivated tag that no edit has, and lists one
+that edits have as undefined, so neither counts as existing here.
+
+No bot password grant includes the `managechangetags` right, so the wiki must
+add one, for example:
+
+```php
+$wgGrantPermissions['managechangetags']['managechangetags'] = true;
+$wgGrantPermissions['managechangetags']['deletechangetags'] = true;
+```
+
 ### Data sources
 
 ```hcl

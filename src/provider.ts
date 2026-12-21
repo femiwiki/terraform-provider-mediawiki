@@ -14,6 +14,7 @@ import { MediawikiApiRequestDataSource } from "./data-sources/api-request.js";
 import { MediawikiPageDataSource } from "./data-sources/page.js";
 import { MediawikiSiteinfoDataSource } from "./data-sources/siteinfo.js";
 import { errorMessage } from "./errors.js";
+import { MediawikiChangeTag } from "./resources/change-tag.js";
 import { MediawikiFile } from "./resources/file.js";
 import { MediawikiPage } from "./resources/page.js";
 import { MediawikiPageProtection } from "./resources/page-protection.js";
@@ -109,6 +110,7 @@ export class MediawikiProvider implements Provider {
 
 	getResources(): ResourceClass[] {
 		return [
+			MediawikiChangeTag,
 			MediawikiFile,
 			MediawikiPage,
 			MediawikiPageProtection,
