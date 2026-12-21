@@ -10,6 +10,9 @@ import type {
 import { Attribute, Schema, types } from "terrably";
 import type { Session } from "./client/session.js";
 import { createSession } from "./client/session.js";
+import { MediawikiApiRequestDataSource } from "./data-sources/api-request.js";
+import { MediawikiPageDataSource } from "./data-sources/page.js";
+import { MediawikiSiteinfoDataSource } from "./data-sources/siteinfo.js";
 import { errorMessage } from "./errors.js";
 import { MediawikiChangeTag } from "./resources/change-tag.js";
 import { MediawikiPage } from "./resources/page.js";
@@ -113,7 +116,11 @@ export class MediawikiProvider implements Provider {
 	}
 
 	getDataSources(): DataSourceClass[] {
-		return [];
+		return [
+			MediawikiApiRequestDataSource,
+			MediawikiPageDataSource,
+			MediawikiSiteinfoDataSource,
+		];
 	}
 
 	newResource(cls: ResourceClass): Resource {

@@ -142,6 +142,37 @@ $wgGrantPermissions['managechangetags']['managechangetags'] = true;
 $wgGrantPermissions['managechangetags']['deletechangetags'] = true;
 ```
 
+### Data sources
+
+```hcl
+data "mediawiki_siteinfo" "this" {}
+
+data "mediawiki_page" "main" {
+  title = data.mediawiki_siteinfo.this.main_page
+}
+
+data "mediawiki_api_request" "admins" {
+  parameters = { list = "allusers", augroup = "sysop" }
+}
+
+locals {
+  project_namespace = data.mediawiki_siteinfo.this.namespaces["4"]
+  admins_response   = jsondecode(data.mediawiki_api_request.admins.result)
+  admins            = [for u in local.admins_response.query.allusers : u.name]
+}
+```
+
+- `mediawiki_siteinfo` has `sitename`, `version`, `server`, `main_page`,
+  `language`, `namespaces` (local names by ID), `extensions` (versions by
+  name), `skins`, and `general`, which holds every plain value of
+  `meta=siteinfo`'s general information as strings.
+- `mediawiki_page` reads the latest revision of an existing page: `text`,
+  `content_model`, `page_id` and `revision_id`.
+- `mediawiki_api_request` sends any read request to the Action API. `action`
+  defaults to `query`, and multiple values are separated by `|`. `result` is
+  the JSON response, in format version 2, without continuation. The request is
+  sent with GET, which MediaWiki refuses for write actions.
+
 ### Android
 
 Releases include an `android_arm64` build for OpenTofu on [Termux]. Bun can't
