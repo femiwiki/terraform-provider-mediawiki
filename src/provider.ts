@@ -13,6 +13,8 @@ import { createSession } from "./client/session.js";
 import { errorMessage } from "./errors.js";
 import { MediawikiFile } from "./resources/file.js";
 import { MediawikiPage } from "./resources/page.js";
+import { MediawikiUser } from "./resources/user.js";
+import { MediawikiUserGroups } from "./resources/user_groups.js";
 
 function setting(config: State, name: string, env: string): string | undefined {
 	const value = config[name];
@@ -102,7 +104,7 @@ export class MediawikiProvider implements Provider {
 	}
 
 	getResources(): ResourceClass[] {
-		return [MediawikiFile, MediawikiPage];
+		return [MediawikiFile, MediawikiPage, MediawikiUser, MediawikiUserGroups];
 	}
 
 	getDataSources(): DataSourceClass[] {
