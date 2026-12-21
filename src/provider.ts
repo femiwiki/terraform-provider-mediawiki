@@ -10,9 +10,14 @@ import type {
 import { Attribute, Schema, types } from "terrably";
 import type { Session } from "./client/session.js";
 import { createSession } from "./client/session.js";
+import { MediawikiApiRequestDataSource } from "./data-sources/api-request.js";
+import { MediawikiPageDataSource } from "./data-sources/page.js";
+import { MediawikiSiteinfoDataSource } from "./data-sources/siteinfo.js";
 import { errorMessage } from "./errors.js";
 import { MediawikiPage } from "./resources/page.js";
 import { MediawikiPageProtection } from "./resources/page-protection.js";
+import { MediawikiUser } from "./resources/user.js";
+import { MediawikiUserGroups } from "./resources/user_groups.js";
 
 function setting(config: State, name: string, env: string): string | undefined {
 	const value = config[name];
@@ -102,11 +107,20 @@ export class MediawikiProvider implements Provider {
 	}
 
 	getResources(): ResourceClass[] {
-		return [MediawikiPage, MediawikiPageProtection];
+		return [
+			MediawikiPage,
+			MediawikiPageProtection,
+			MediawikiUser,
+			MediawikiUserGroups,
+		];
 	}
 
 	getDataSources(): DataSourceClass[] {
-		return [];
+		return [
+			MediawikiApiRequestDataSource,
+			MediawikiPageDataSource,
+			MediawikiSiteinfoDataSource,
+		];
 	}
 
 	newResource(cls: ResourceClass): Resource {

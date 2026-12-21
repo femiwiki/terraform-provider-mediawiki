@@ -50,6 +50,66 @@ Destroying the resource deletes the page. Import a page by its title:
 Editing site CSS, JS or JSON pages needs the bot password's "Edit sitewide
 and user CSS/JS/JSON" grant.
 
+### `mediawiki_user`
+
+Creates an account, for example for a bot.
+
+```hcl
+resource "mediawiki_user" "bot" {
+  name     = "Example bot"
+  password = var.bot_account_password
+}
+```
+
+| Attribute | | |
+| --- | --- | --- |
+| `name` | required | User name. Changing it replaces the resource. |
+| `password` | optional, sensitive | Needed to create the account. |
+| `email`, `real_name` | optional | |
+| `reason` | optional | Reason for the account creation log. |
+| `user_id`, `registration` | computed | |
+
+`password`, `email` and `real_name` are only sent when the account is
+created. MediaWiki has no API for changing them on another user's account, so
+changing them later fails at plan time. Values filled in after an import are
+accepted.
+
+MediaWiki can't delete accounts. Destroying the resource only removes it from
+the state. Creating an account that already exists fails;
+import it instead: `terraform import mediawiki_user.bot "Example bot"`.
+
+Creating accounts needs the bot password's "Create accounts" grant.
+
+### `mediawiki_user_groups`
+
+Sets the groups a user explicitly belongs to.
+
+```hcl
+resource "mediawiki_user_groups" "bot" {
+  user   = mediawiki_user.bot.name
+  groups = ["bot"]
+}
+```
+
+| Attribute | | |
+| --- | --- | --- |
+| `user` | required | User name. Changing it replaces the resource. |
+| `groups` | required | Set of groups, like `bot` or `sysop`. |
+| `reason` | optional | Reason for the user rights log. |
+
+The resource owns all of the user's explicit groups: groups that are not
+listed are removed. Implicit groups like `user` and `autoconfirmed` are never
+listed. Destroying the resource removes the listed groups. Import by user
+name: `terraform import mediawiki_user_groups.bot "Example bot"`.
+
+MediaWiki core has no bot password grant for changing user groups. Either log
+in with the account's main password (a `username` without `@`), or give the
+wiki a grant for it:
+
+```php
+$wgGrantPermissions['userrights']['userrights'] = true;
+```
+
 ### `mediawiki_page_protection`
 
 ```hcl
@@ -71,6 +131,37 @@ resource "mediawiki_page_protection" "rules" {
 `expiry` is applied only when the protection changes. Once a protection
 expires, the next apply protects the page again with a new expiry. Destroying
 the resource unprotects the page. Import by title.
+
+### Data sources
+
+```hcl
+data "mediawiki_siteinfo" "this" {}
+
+data "mediawiki_page" "main" {
+  title = data.mediawiki_siteinfo.this.main_page
+}
+
+data "mediawiki_api_request" "admins" {
+  parameters = { list = "allusers", augroup = "sysop" }
+}
+
+locals {
+  project_namespace = data.mediawiki_siteinfo.this.namespaces["4"]
+  admins_response   = jsondecode(data.mediawiki_api_request.admins.result)
+  admins            = [for u in local.admins_response.query.allusers : u.name]
+}
+```
+
+- `mediawiki_siteinfo` has `sitename`, `version`, `server`, `main_page`,
+  `language`, `namespaces` (local names by ID), `extensions` (versions by
+  name), `skins`, and `general`, which holds every plain value of
+  `meta=siteinfo`'s general information as strings.
+- `mediawiki_page` reads the latest revision of an existing page: `text`,
+  `content_model`, `page_id` and `revision_id`.
+- `mediawiki_api_request` sends any read request to the Action API. `action`
+  defaults to `query`, and multiple values are separated by `|`. `result` is
+  the JSON response, in format version 2, without continuation. The request is
+  sent with GET, which MediaWiki refuses for write actions.
 
 ### Android
 
