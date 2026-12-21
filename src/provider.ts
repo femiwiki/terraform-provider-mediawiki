@@ -16,6 +16,7 @@ import { MediawikiSiteinfoDataSource } from "./data-sources/siteinfo.js";
 import { errorMessage } from "./errors.js";
 import { MediawikiChangeTag } from "./resources/change-tag.js";
 import { MediawikiPage } from "./resources/page.js";
+import { MediawikiPageProtection } from "./resources/page-protection.js";
 import { MediawikiUser } from "./resources/user.js";
 import { MediawikiUserGroups } from "./resources/user_groups.js";
 
@@ -110,6 +111,7 @@ export class MediawikiProvider implements Provider {
 		return [
 			MediawikiChangeTag,
 			MediawikiPage,
+			MediawikiPageProtection,
 			MediawikiUser,
 			MediawikiUserGroups,
 		];
